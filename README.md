@@ -23,9 +23,24 @@ Bu proje, Django + PostgreSQL + Redis + Celery + Docker tabanli HVAC test otomas
 - PLC tarafina sadece ust seviye komutlar yazilir.
 - Raporlar PDF ve Excel olarak host makinede saklanir.
 
-## Hizli Baslangic
+## En Kolay Yol: Klasoru Kopyala (Git gerekmez)
 
-Tek gereksinim **Docker Desktop** (Windows'ta WSL2 ile) ve **Git**'tir. Python, PostgreSQL veya Redis kurmaniza gerek yoktur.
+Tek gereksinim **Docker Desktop**'tir (Windows'ta WSL2 ile). Python, PostgreSQL veya Redis gerekmez.
+
+1. **Eski bilgisayarda** `tasimaya-hazirla.bat` dosyasina cift tiklayin.
+   Veritabaninin yedegi `backups\` klasorune alinir.
+2. `MacSogutma` klasorunun tamamini (USB, zip, bulut) yeni bilgisayara kopyalayin.
+3. **Yeni bilgisayarda** `kur.bat` dosyasina cift tiklayin. Script:
+   - Docker Desktop'i gerekirse baslatir,
+   - `.env` yoksa `.env.example`'dan olusturur,
+   - servisleri build edip acar (migration otomatik),
+   - veritabani **bossa** `backups\` icindeki en yeni yedegi otomatik yukler
+     (dolu veritabaninin uzerine asla yazmaz),
+   - tarayicida uygulamayi acar.
+
+`kur.bat` her zaman guvenle tekrar calistirilabilir; sistemi baslatmak icin de kullanilabilir.
+
+## Git ile Kurulum
 
 ```
 git clone https://github.com/eserkyan/MacSogutma.git
@@ -60,7 +75,8 @@ docker compose exec web python manage.py createsuperuser    # /admin kullanicisi
 
 ## Verileri Baska Bilgisayara Tasima
 
-Veritabani Docker volume'unda durur; proje klasorunu kopyalamak verileri **tasimaz**. Yedek alip tasiyin:
+Veritabani Docker volume'unda durur; yedek alinmadan proje klasorunu kopyalamak verileri **tasimaz**.
+`tasimaya-hazirla.bat` + `kur.bat` bunu otomatik yapar. Elle yapmak icin:
 
 ```
 # Eski bilgisayar (Windows / Linux)
