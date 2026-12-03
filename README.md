@@ -25,34 +25,63 @@ Bu proje, Django + PostgreSQL + Redis + Celery + Docker tabanli HVAC test otomas
 
 ## Hizli Baslangic
 
-1. `.env.example` dosyasini `.env` olarak kopyalayin.
-2. Gerekirse `.env` icindeki ayarlari guncelleyin.
-3. `docker compose up --build -d` komutunu calistirin.
-4. `docker compose exec web python manage.py migrate` ile migration uygulayin.
-5. `docker compose exec web python manage.py seed_demo_data` ile demo veri yukleyin.
-6. Uygulamayi `http://localhost:8000` adresinden acin.
+Tek gereksinim **Docker Desktop** (Windows'ta WSL2 ile) ve **Git**'tir. Python, PostgreSQL veya Redis kurmaniza gerek yoktur.
 
-## Yeni Bilgisayarda Kurulum
+```
+git clone https://github.com/eserkyan/MacSogutma.git
+cd MacSogutma
+docker compose up --build -d
+```
 
-Projeyi baska bir bilgisayarda calistirmak icin asagidaki adimlari izleyin:
+Uygulama: `http://localhost:8000`
 
-1. Repo'yu klonlayin:
-   `git clone https://github.com/KULLANICI_ADINIZ/MacSogutma.git`
-2. Proje klasorune girin:
-   `cd MacSogutma`
-3. Ortam dosyasini olusturun:
-   `copy .env.example .env`
-4. Gerekirse `.env` icindeki ayarlari guncelleyin.
-   Ozellikle:
-   `HOST_MEDIA_PATH`, `PLC_HOST`, `PLC_PORT`, `MODBUS_UNIT_ID`, `DJANGO_ALLOWED_HOSTS`
-5. Servisleri ayaga kaldirin:
-   `docker compose up --build -d`
-6. Veritabani migration'larini uygulayin:
-   `docker compose exec web python manage.py migrate`
-7. Demo veri yuklemek isterseniz:
-   `docker compose exec web python manage.py seed_demo_data`
-8. Uygulamayi tarayicidan acin:
-   `http://localhost:8000`
+- `.env` dosyasi **zorunlu degildir**; yoksa varsayilan (simulasyon modu) degerler kullanilir.
+  Ayar degistirmek icin `copy .env.example .env` (Linux/Mac: `cp .env.example .env`) yapip duzenleyin.
+- Migration ve `collectstatic` web container'i acilirken otomatik calisir.
+- Raporlar varsayilan olarak proje icindeki `media/` klasorune yazilir (`HOST_MEDIA_PATH` ile degistirilebilir).
+- Ilk build internet ister (Docker imajlari ve Python paketleri). Sonrasinda arayuz internetsiz calisir;
+  Bootstrap ve Chart.js `static/vendor/` altinda projeyle birlikte gelir.
+
+Istege bagli:
+
+```
+docker compose exec web python manage.py seed_demo_data     # demo veri
+docker compose exec web python manage.py createsuperuser    # /admin kullanicisi
+```
+
+## Yeni Bilgisayarda Kontrol Edilecek Ayarlar (.env)
+
+- `PLC_HOST`: Gercek PLC'nin IP adresi. Container icinde `127.0.0.1` PLC degil container'in kendisidir.
+- `PLC_SIMULATION_ENABLED`: Gercek PLC ile `False` yapin.
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: Arayuze baska cihazlardan erisilecekse `http://<makine-ip>:8000` ekleyin.
+- `HOST_MEDIA_PATH`: Raporlarin yazilacagi klasor (orn. `C:/HVAC_Reports`).
+- `WEB_PORT`: 8000 portu doluysa baska port (orn. `8080`).
+- `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `POSTGRES_PASSWORD`: Kalici kurulumda degistirin.
+
+## Verileri Baska Bilgisayara Tasima
+
+Veritabani Docker volume'unda durur; proje klasorunu kopyalamak verileri **tasimaz**. Yedek alip tasiyin:
+
+```
+# Eski bilgisayar (Windows / Linux)
+.\scripts\db_backup.ps1            |  sh scripts/db_backup.sh
+# -> backups/hvac_YYYYMMDD_HHMMSS.dump olusur; bu dosyayi ve gerekiyorsa media/ klasorunu tasiyin.
+
+# Yeni bilgisayar (once docker compose up --build -d)
+.\scripts\db_restore.ps1 backups\hvac_....dump   |  sh scripts/db_restore.sh backups/hvac_....dump
+```
+
+`backups/` ve `media/` icerigi git'e eklenmez.
+
+## Sik Kullanilan Komutlar
+
+```
+docker compose ps                 # servis durumu
+docker compose logs -f web        # loglar (web / worker / beat)
+docker compose down               # durdur (veriler korunur)
+docker compose down -v            # durdur + veritabanini SIL
+git pull && docker compose up --build -d   # guncelleme
+```
 
 ## Ortam Degiskenleri
 

@@ -1,61 +1,70 @@
+# Tum degerlerin varsayilani vardir; .env dosyasi yoksa da calisir.
+# Ayar degistirmek icin .env.example -> .env kopyalayip duzenleyin.
+
+x-app: &app
+  build: .
+  image: macsogutma-app
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+  volumes:
+    - .:/app
+    - ${HOST_MEDIA_PATH:-./media}:/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
 services:
   web:
-    build: .
+    <<: *app
     command: >
-      sh -c "python manage.py migrate &&
+      sh -c "python manage.py migrate --noinput &&
              python manage.py collectstatic --noinput &&
              daphne -b 0.0.0.0 -p 8000 config.asgi:application"
-    env_file:
-      - .env
     volumes:
       - .:/app
-      - ${HOST_MEDIA_PATH}:/app/media
+      - ${HOST_MEDIA_PATH:-./media}:/app/media
       - static_data:/app/staticfiles
     ports:
-      - "8000:8000"
-    depends_on:
-      - db
-      - redis
+      - "${WEB_PORT:-8000}:8000"
 
   worker:
-    build: .
+    <<: *app
     command: celery -A config worker -l info
-    env_file:
-      - .env
-    volumes:
-      - .:/app
-      - ${HOST_MEDIA_PATH}:/app/media
-    depends_on:
-      - db
-      - redis
 
   beat:
-    build: .
-    command: celery -A config beat -l info
-    env_file:
-      - .env
-    volumes:
-      - .:/app
-      - ${HOST_MEDIA_PATH}:/app/media
-    depends_on:
-      - db
-      - redis
+    <<: *app
+    command: celery -A config beat -l info -s /tmp/celerybeat-schedule
 
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-hvac}
+      POSTGRES_USER: ${POSTGRES_USER:-hvac}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hvac}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
 
   redis:
     image: redis:7
-    ports:
-      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
 
 volumes:
   postgres_data:

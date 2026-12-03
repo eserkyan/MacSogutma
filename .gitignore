@@ -16,7 +16,9 @@ htmlcov/
 venv/
 env/
 
-media/
+media/*
+!media/.gitkeep
+backups/
 staticfiles/
 celerybeat-schedule
 

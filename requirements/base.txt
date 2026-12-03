@@ -1,5 +1,7 @@
 Django>=5.1,<5.3
 celery[redis]>=5.4,<5.5
+# kombu 5.7+ redis-py>=6.1 ister; celery 5.4 ise redis<6 kurar -> worker/beat coker
+kombu>=5.4,<5.7
 django-environ>=0.11,<0.12
 django-cors-headers>=4.4,<4.5
 psycopg[binary]>=3.2,<3.3
