@@ -12,6 +12,10 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 
 Initialize-Docker
 
+Write-Step "Mevcut kurulum ve port kontrol ediliyor..."
+Assert-NoOtherInstall
+Assert-WebPortFree
+
 if (-not (Test-Path ".env")) {
     Write-Step ".env bulunamadi, .env.example kopyalaniyor..."
     Copy-Item ".env.example" ".env"

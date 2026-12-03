@@ -40,6 +40,12 @@ Tek gereksinim **Docker Desktop**'tir (Windows'ta WSL2 ile). Python, PostgreSQL 
 
 `kur.bat` her zaman guvenle tekrar calistirilabilir; sistemi baslatmak icin de kullanilabilir.
 
+**Koruma:** Ayni bilgisayarda baska bir klasorden kurulmus `MacSogutma` varsa (ornegin D:'de kuruluyken
+E:'deki kopyayi calistirmak) `kur.bat` ve `tasimaya-hazirla.bat` hicbir sey yapmadan durur; aksi halde
+iki kurulum ayni container ve veritabanini kullanip birbirini bozardi. Ayrica web portu (varsayilan 8000)
+baska bir programdaysa uyarir. Ikisini bilerek ayri calistirmak icin kopyanin `.env` dosyasina
+`COMPOSE_PROJECT_NAME=macsogutma_2` ve `WEB_PORT=8001` ekleyin.
+
 ## Git ile Kurulum
 
 ```

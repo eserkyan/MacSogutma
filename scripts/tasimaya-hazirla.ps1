@@ -7,6 +7,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 . "$PSScriptRoot\_ortak.ps1"
 
 Initialize-Docker
+Assert-NoOtherInstall
 
 Write-Step "Veritabani servisi aciliyor..."
 docker compose up -d db
